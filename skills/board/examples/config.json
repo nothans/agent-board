@@ -1,0 +1,12 @@
+{
+ "title": "Website open items",
+ "intro": "Pick an answer or leave a note on any item. Answers save as you go. When you're done, tell Claude \"process the board\"; each item then shows what Claude did.",
+ "intakeHeading": "Something new",
+ "categories": [
+  { "key": "blog", "label": "Blog post idea" },
+  { "key": "project", "label": "Project" },
+  { "key": "research", "label": "Research" },
+  { "key": "video", "label": "Make a video" }
+ ],
+ "procedure": ".board/PROCEDURE.md"
+}

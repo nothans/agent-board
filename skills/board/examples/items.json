@@ -1,0 +1,47 @@
+[
+ {
+  "op": "set", "collection": "items", "doc_id": "domain-renewal",
+  "data": {
+   "title": "Confirm the domain renews (expires Dec 1)",
+   "detail": "The registry still shows it unrenewed. Check that auto-renew is on and the card on file is current.",
+   "owner": "person", "section": "Urgent", "order": 0, "status": "open", "due": "2026-12-01",
+   "options": ["Renewed", "Auto-renew is on", "Need help"]
+  }
+ },
+ {
+  "op": "set", "collection": "items", "doc_id": "home-description",
+  "data": {
+   "title": "Pick the home page description",
+   "detail": "A: Notes on building things: hardware, software, and the people who make them.\nB: A builder's blog about connected devices, tools, and community.",
+   "owner": "person", "section": "Search", "order": 10, "status": "open",
+   "options": ["A", "B", "Rewrite (note)"]
+  }
+ },
+ {
+  "op": "set", "collection": "items", "doc_id": "publish-tutorial",
+  "data": {
+   "title": "Publish the rewritten getting-started tutorial",
+   "detail": "Draft: content/tutorials/getting-started.md. Every code block runs as shown; the old page is backed up.",
+   "owner": "person", "section": "Content", "order": 20, "status": "open",
+   "options": ["Publish", "Changes (note)", "Not yet"]
+  }
+ },
+ {
+  "op": "set", "collection": "items", "doc_id": "broken-links",
+  "data": {
+   "title": "Fix the 14 broken links in old posts",
+   "detail": "Found by the link check. Most point at pages that moved; three point at sites that are gone.",
+   "owner": "claude", "section": "Claude's queue", "order": 30, "status": "open",
+   "options": ["Go", "Later", "Skip"]
+  }
+ },
+ {
+  "op": "set", "collection": "items", "doc_id": "traffic-check",
+  "data": {
+   "title": "Measure the title change",
+   "detail": "Compare search click-through for the 28 days after the change with the 28 days before.",
+   "owner": "claude", "section": "Scheduled checks", "order": 40, "status": "open", "due": "2026-12-26",
+   "options": []
+  }
+ }
+]

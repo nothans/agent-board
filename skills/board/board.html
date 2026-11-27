@@ -1,0 +1,405 @@
+<title>Open Items Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* One reading column, a worklist: summary line, three tabs, cards grouped by section. Calm neutrals with NotHans blue for actions; amber marks what waits on Hans. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #1b2027;
+  --muted: #586271;
+  --line: #d9dee5;
+  --accent: #1c64c8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e5eefa;
+  --wait: #8a4f00;
+  --wait-soft: #fbefd9;
+  --ok: #1b6e40;
+  --ok-soft: #e1f2e7;
+  --queue: #4b5563;
+  --queue-soft: #eceff3;
+  --sched: #5146a8;
+  --sched-soft: #ebe9f8;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181d; --surface: #1c2128; --ink: #e7ebf0; --muted: #a2acb9; --line: #323a45;
+    --accent: #6ea8f5; --accent-ink: #0d1824; --accent-soft: #1f3149;
+    --wait: #f0b45c; --wait-soft: #3a2c14; --ok: #6fcf97; --ok-soft: #173426;
+    --queue: #b9c2ce; --queue-soft: #2a313b; --sched: #aea6f2; --sched-soft: #2b2850;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14181d; --surface: #1c2128; --ink: #e7ebf0; --muted: #a2acb9; --line: #323a45;
+  --accent: #6ea8f5; --accent-ink: #0d1824; --accent-soft: #1f3149;
+  --wait: #f0b45c; --wait-soft: #3a2c14; --ok: #6fcf97; --ok-soft: #173426;
+  --queue: #b9c2ce; --queue-soft: #2a313b; --sched: #aea6f2; --sched-soft: #2b2850;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px; }
+h1 { font-family: var(--font-head); font-size: 1.75rem; font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-head); font-size: 1.05rem; font-weight: 600; margin: 0; color: var(--muted); letter-spacing: 0.02em; }
+h3 { font-size: 1rem; font-weight: 600; margin: 0; text-wrap: balance; }
+.lede { margin: 6px 0 0; color: var(--muted); max-width: 65ch; }
+.summary { display: flex; flex-wrap: wrap; gap: 8px 18px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.summary b { color: var(--ink); font-weight: 600; }
+.status-line { font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.tab { font: inherit; font-weight: 500; border: 1px solid transparent; background: none; color: var(--muted); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); border-color: var(--line); }
+.tab .n { font-variant-numeric: tabular-nums; margin-left: 4px; opacity: 0.8; }
+.section { display: flex; flex-direction: column; gap: 10px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.item.pending { border-color: var(--accent); }
+.item-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.item-head h3 { flex: 1 1 18rem; min-width: 0; }
+.pill { font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; letter-spacing: 0.01em; }
+.pill.wait { background: var(--wait-soft); color: var(--wait); }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.queue { background: var(--queue-soft); color: var(--queue); }
+.pill.sched { background: var(--sched-soft); color: var(--sched); }
+.pill.answered { background: var(--accent-soft); color: var(--accent); }
+.detail { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+.claude { margin: 0; padding: 8px 10px; background: var(--queue-soft); border-radius: 8px; overflow-wrap: anywhere; white-space: pre-line; }
+.claude b { font-weight: 600; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.choice:hover { border-color: var(--accent); }
+.choice[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+textarea { font: inherit; font-size: 0.92rem; width: 100%; min-height: 2.6em; resize: vertical; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+textarea::placeholder { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+.add { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.add input { font: inherit; width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.add-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.add-hint { font-size: 0.85rem; color: var(--muted); }
+.link { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.link a { color: var(--accent); }
+.add button[type="submit"] { align-self: flex-start; font: inherit; font-weight: 500; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.add button:disabled { opacity: 0.5; cursor: default; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) { .choice, .tab { transition: background-color 120ms, border-color 120ms; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <h1 id="board-title">Open items</h1>
+    <p class="lede" id="board-intro">Pick an answer or leave a note on any item. Answers save as you go. When you're done, tell Claude "process the board"; each item then shows what Claude did.</p>
+  </header>
+  <div class="summary" id="summary" aria-live="polite"></div>
+  <div class="status-line" id="status">Loading the board...</div>
+  <form class="add" id="add" hidden>
+    <h2 id="add-heading">Something new</h2>
+    <div class="choices" id="add-cats" role="radiogroup" aria-label="What kind of thing is it?"></div>
+    <label class="sr" for="add-title">What is it?</label>
+    <input id="add-title" placeholder="What is it? A title, a topic, or one line" maxlength="200">
+    <label class="sr" for="add-link">Link</label>
+    <input id="add-link" type="url" placeholder="Link (optional): a video, article, or page" maxlength="1000">
+    <label class="sr" for="add-note">Notes</label>
+    <textarea id="add-note" placeholder="Notes: the angle, why it caught your eye, what you want done"></textarea>
+    <div class="add-row">
+      <button type="submit" id="add-btn" disabled>Add to Claude's queue</button>
+      <span class="add-hint" id="add-hint">Pick a kind, then give it a title.</span>
+    </div>
+  </form>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab" role="tab" id="tab-person" data-view="person" aria-selected="true">Your calls<span class="n"></span></button>
+    <button class="tab" role="tab" id="tab-claude" data-view="claude" aria-selected="false">Claude's queue<span class="n"></span></button>
+    <button class="tab" role="tab" id="tab-done" data-view="done" aria-selected="false">Done<span class="n"></span></button>
+  </nav>
+  <div id="list" class="section"></div>
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const items = new Map();   // id -> item body
+  const answers = new Map(); // id -> answer body (store or optimistic)
+  const cards = new Map();   // id -> card elements
+  const chains = {};
+  const noteTimers = {};
+  let db = null;
+  let readOnly = false;
+  let view = 'person';
+  let loaded = { items: false, answers: false };
+  try { const v = localStorage.getItem('board-view'); if (['person', 'claude', 'done'].includes(v)) view = v; } catch (e) {}
+
+  const fmtDate = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
+    return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  };
+  const fmtWhen = (iso) => {
+    const d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  };
+  const isPending = (id) => {
+    const it = items.get(id) || {}, a = answers.get(id);
+    const processed = it.processedAt || '';
+    if (a && a.at && (a.choice || (a.note || '').trim()) && a.at > processed) return true;
+    return !!it.addedBy && it.addedBy !== 'claude' && !processed;
+  };
+  const bucket = (it) => (it.status === 'done' ? 'done' : it.owner === 'claude' ? 'claude' : 'person');
+
+  function pill(id) {
+    const it = items.get(id);
+    if (it.status === 'done') return ['ok', 'Done'];
+    if (isPending(id)) return ['answered', 'Answered, waiting for Claude'];
+    if (it.status === 'doing') return ['queue', 'Claude is on it'];
+    if (it.due) return ['sched', (it.owner === 'claude' ? 'Claude, ' : 'Due ') + fmtDate(it.due)];
+    return it.owner === 'claude' ? ['queue', "In Claude's queue"] : ['wait', 'Your call'];
+  }
+
+  function save(id, patch) {
+    if (readOnly || !db) return;
+    const body = { ...(answers.get(id) || {}), ...patch, at: new Date().toISOString() };
+    answers.set(id, body);
+    paint(id); summary();
+    setSaved(id, 'Saving...');
+    chains[id] = (chains[id] || Promise.resolve())
+      .then(() => db.doc('answers/' + id).set(body))
+      .then(() => setSaved(id, 'Saved'))
+      .catch((e) => {
+        if (e && e.code === 'invalid_argument') { readOnly = true; setSaved(id, "You can't change answers on this board."); }
+        else setSaved(id, 'Not saved. Check your connection and try again.');
+      });
+  }
+  function setSaved(id, text) { const c = cards.get(id); if (c) c.saved.textContent = text; }
+
+  function build(id) {
+    const el = document.createElement('article');
+    el.className = 'item';
+    const head = document.createElement('div'); head.className = 'item-head';
+    const h = document.createElement('h3');
+    const p = document.createElement('span'); p.className = 'pill';
+    head.append(h, p);
+    const detail = document.createElement('p'); detail.className = 'detail';
+    const link = document.createElement('p'); link.className = 'link'; link.hidden = true;
+    const claude = document.createElement('p'); claude.className = 'claude'; claude.hidden = true;
+    const choices = document.createElement('div'); choices.className = 'choices'; choices.setAttribute('role', 'group'); choices.setAttribute('aria-label', 'Your answer');
+    const lab = document.createElement('label'); lab.className = 'sr'; lab.htmlFor = 'note-' + id; lab.textContent = 'Note for Claude';
+    const note = document.createElement('textarea'); note.id = 'note-' + id; note.placeholder = 'Note for Claude (optional)';
+    note.addEventListener('input', () => {
+      clearTimeout(noteTimers[id]);
+      setSaved(id, 'Typing...');
+      noteTimers[id] = setTimeout(() => { noteTimers[id] = null; save(id, { note: note.value }); }, 900);
+    });
+    note.addEventListener('blur', () => {
+      if (noteTimers[id]) { clearTimeout(noteTimers[id]); noteTimers[id] = null; }
+      if ((answers.get(id) || {}).note !== note.value && note.value !== undefined) {
+        if (((answers.get(id) || {}).note || '') !== note.value) save(id, { note: note.value });
+      }
+    });
+    const foot = document.createElement('div'); foot.className = 'foot';
+    const saved = document.createElement('span'); saved.setAttribute('aria-live', 'polite');
+    const meta = document.createElement('span');
+    foot.append(saved, meta);
+    el.append(head, detail, link, claude, choices, lab, note, foot);
+    const c = { el, h, p, detail, link, claude, choices, note, saved, meta, optsKey: '' };
+    cards.set(id, c);
+    return c;
+  }
+
+  function paint(id) {
+    const it = items.get(id); if (!it) return;
+    const c = cards.get(id) || build(id);
+    const a = answers.get(id) || {};
+    c.h.textContent = it.title || id;
+    const [cls, label] = pill(id);
+    c.p.className = 'pill ' + cls; c.p.textContent = label;
+    c.detail.textContent = it.detail || ''; c.detail.hidden = !it.detail;
+    const url = typeof it.link === 'string' && /^https:\/\//i.test(it.link) ? it.link : '';
+    c.link.hidden = !url;
+    if (url && (!c.link.firstChild || c.link.firstChild.href !== url)) {
+      c.link.textContent = '';
+      const a = document.createElement('a'); a.href = url; a.textContent = url; a.target = '_blank'; a.rel = 'noopener';
+      c.link.append(a);
+    }
+    c.claude.hidden = !it.claudeNote;
+    if (it.claudeNote) { c.claude.textContent = ''; const b = document.createElement('b'); b.textContent = 'Claude: '; c.claude.append(b, document.createTextNode(it.claudeNote)); }
+    const opts = Array.isArray(it.options) ? it.options.map(String) : [];
+    const key = opts.join('\u0001');
+    if (key !== c.optsKey) {
+      c.choices.textContent = '';
+      for (const o of opts) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'choice'; b.textContent = o;
+        b.addEventListener('click', () => save(id, { choice: (answers.get(id) || {}).choice === o ? null : o }));
+        c.choices.append(b);
+      }
+      c.optsKey = key;
+    }
+    for (const b of c.choices.children) b.setAttribute('aria-pressed', String(a.choice === b.textContent));
+    c.choices.hidden = !opts.length;
+    if (document.activeElement !== c.note && !noteTimers[id] && c.note.value !== (a.note || '')) c.note.value = a.note || '';
+    c.note.disabled = readOnly;
+    c.el.classList.toggle('pending', isPending(id));
+    const bits = [];
+    if (a.at && (a.choice || (a.note || '').trim())) bits.push('You answered ' + fmtWhen(a.at));
+    if (it.processedAt) bits.push('Claude read it ' + fmtWhen(it.processedAt));
+    c.meta.textContent = bits.join(' · ');
+  }
+
+  function render() {
+    const list = $('#list');
+    const ids = [...items.keys()].filter((id) => bucket(items.get(id)) === view);
+    ids.sort((x, y) => (items.get(x).order ?? 1e9) - (items.get(y).order ?? 1e9) || x.localeCompare(y));
+    const sections = new Map();
+    for (const id of ids) {
+      const s = items.get(id).section || 'Other';
+      if (!sections.has(s)) sections.set(s, []);
+      sections.get(s).push(id);
+    }
+    list.textContent = '';
+    if (!loaded.items) {
+      const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Loading items...'; list.append(e);
+    } else if (!ids.length) {
+      const e = document.createElement('div'); e.className = 'empty';
+      e.textContent = items.size ? 'Nothing here right now.' : 'No items yet. Claude fills this board from the open-items log; ask Claude to add them.';
+      list.append(e);
+    }
+    for (const [name, sids] of sections) {
+      const sec = document.createElement('section'); sec.className = 'section';
+      const h = document.createElement('h2'); h.textContent = name;
+      sec.append(h);
+      for (const id of sids) { paint(id); sec.append(cards.get(id).el); }
+      list.append(sec);
+    }
+    for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.view === view));
+    $('#add').hidden = readOnly || !db;
+    summary();
+  }
+
+  function summary() {
+    const all = [...items.entries()];
+    const count = (v) => all.filter(([, it]) => bucket(it) === v).length;
+    const waiting = all.filter(([id, it]) => bucket(it) === 'person' && !isPending(id)).length;
+    const pending = all.filter(([id]) => isPending(id)).length;
+    const queued = count('claude');
+    const s = $('#summary'); s.textContent = '';
+    const add = (n, t) => { const span = document.createElement('span'); const b = document.createElement('b'); b.textContent = n; span.append(b, ' ' + t); s.append(span); };
+    if (loaded.items) {
+      add(waiting, waiting === 1 ? 'waiting on you' : 'waiting on you');
+      add(pending, 'answered, not yet processed');
+      add(queued, "in Claude's queue");
+    }
+    for (const t of document.querySelectorAll('.tab')) t.querySelector('.n').textContent = loaded.items ? count(t.dataset.view) : '';
+  }
+
+  for (const t of document.querySelectorAll('.tab')) {
+    t.addEventListener('click', () => { view = t.dataset.view; try { localStorage.setItem('board-view', view); } catch (e) {} render(); });
+  }
+
+  // The board's settings live in the store at config/board (written by Claude, see store.md):
+  // title, intro, intakeHeading, and categories ([{ key, label }]) for the intake. All optional.
+  let CATEGORIES = [];
+  let catsKey = '';
+  let addCat = null;
+  const addReady = () => {
+    const needCat = CATEGORIES.length > 0;
+    const ok = (!needCat || !!addCat) && !!$('#add-title').value.trim();
+    $('#add-btn').disabled = !ok;
+    $('#add-hint').textContent = ok ? '' : needCat && !addCat ? 'Pick a kind, then give it a title.' : 'Give it a title.';
+  };
+  function setCategories(list) {
+    const clean = (Array.isArray(list) ? list : [])
+      .filter((c) => c && typeof c.key === 'string' && typeof c.label === 'string' && c.key && c.label)
+      .map((c) => [c.key.slice(0, 40), c.label.slice(0, 40)]);
+    const key = JSON.stringify(clean);
+    if (key === catsKey) return;
+    catsKey = key; CATEGORIES = clean;
+    if (!CATEGORIES.some(([k]) => k === addCat)) addCat = null;
+    const box = $('#add-cats'); box.textContent = ''; box.hidden = !CATEGORIES.length;
+    for (const [k, label] of CATEGORIES) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'choice'; b.textContent = label; b.dataset.cat = k;
+      const on = k === addCat;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(on)); b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', () => {
+        addCat = addCat === k ? null : k;
+        for (const x of box.children) { const sel = x.dataset.cat === addCat; x.setAttribute('aria-pressed', String(sel)); x.setAttribute('aria-checked', String(sel)); }
+        addReady();
+      });
+      box.append(b);
+    }
+    addReady();
+  }
+  function applyConfig(cfg) {
+    const c = cfg || {};
+    if (typeof c.title === 'string' && c.title.trim()) $('#board-title').textContent = c.title.trim().slice(0, 120);
+    if (typeof c.intro === 'string' && c.intro.trim()) $('#board-intro').textContent = c.intro.trim().slice(0, 600);
+    if (typeof c.intakeHeading === 'string' && c.intakeHeading.trim()) $('#add-heading').textContent = c.intakeHeading.trim().slice(0, 60);
+    setCategories(c.categories);
+  }
+  setCategories([]);
+  $('#add-title').addEventListener('input', addReady);
+
+  $('#add').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const title = $('#add-title').value.trim();
+    const link = $('#add-link').value.trim();
+    if (!title || (CATEGORIES.length && !addCat) || !db) return;
+    if (link && !/^https?:\/\//i.test(link)) { $('#add-hint').textContent = 'The link should start with https://'; return; }
+    const label = addCat ? CATEGORIES.find(([k]) => k === addCat)[1] : '';
+    const btn = $('#add-btn'); btn.disabled = true;
+    const now = new Date().toISOString();
+    try {
+      await db.collection('items').doc('h-' + Date.now().toString(36)).set({
+        title, detail: $('#add-note').value.trim(), link, category: addCat || '', owner: 'claude', section: label ? 'New: ' + label : 'New',
+        status: 'open', order: 9000, addedBy: 'person', addedAt: now, options: [],
+      });
+      $('#add-title').value = ''; $('#add-link').value = ''; $('#add-note').value = '';
+      addCat = null;
+      for (const x of $('#add-cats').children) { x.setAttribute('aria-pressed', 'false'); x.setAttribute('aria-checked', 'false'); }
+      $('#status').textContent = 'Added to Claude\'s queue' + (label ? ' under ' + label : '') + '. Say "process the board" when you\'re ready.';
+    } catch (e) {
+      $('#status').textContent = e && e.code === 'quota_exceeded' ? 'The board is full. Ask Claude to clear finished items.' : 'Not added. Check your connection and try again.';
+    } finally { addReady(); }
+  });
+
+  async function start() {
+    render();
+    if (!window.claude || !window.claude.use) { $('#status').textContent = 'Open this board on claude.ai to see and answer items.'; return; }
+    db = await window.claude.use('db');
+    if (!db) { $('#status').textContent = 'The board can\'t load its items in this view. Open it on claude.ai while signed in.'; return; }
+    try {
+      const user = await window.claude.use('user');
+      const can = user && user.can ? await user.can('data.write') : null;
+      if (can === false) readOnly = true;
+    } catch (e) {}
+    const slow = setTimeout(() => { $('#status').textContent = 'Still waiting for the board to load. The items may be out of date.'; }, 10000);
+    const fail = (e) => {
+      clearTimeout(slow);
+      $('#status').textContent = e && e.code === 'revoked' ? 'This board is no longer available to you.' : 'The board stopped updating. Reload the page to reconnect.';
+    };
+    db.doc('config/board').onSnapshot((snap) => applyConfig(snap.exists ? snap.data() : null), () => {});
+    db.collection('items').onSnapshot((snap) => {
+      for (const ch of snap.docChanges()) {
+        if (ch.type === 'removed') { items.delete(ch.doc.id); const c = cards.get(ch.doc.id); if (c) c.el.remove(); cards.delete(ch.doc.id); }
+        else items.set(ch.doc.id, ch.doc.data());
+      }
+      loaded.items = true;
+      if (!snap.metadata.fromCache) { clearTimeout(slow); $('#status').textContent = readOnly ? 'You can read this board but not answer.' : ''; }
+      render();
+    }, fail);
+    db.collection('answers').onSnapshot((snap) => {
+      for (const ch of snap.docChanges()) {
+        if (ch.type === 'removed') answers.delete(ch.doc.id);
+        else if (!(snap.metadata.hasPendingWrites && answers.has(ch.doc.id))) answers.set(ch.doc.id, ch.doc.data());
+      }
+      loaded.answers = true;
+      for (const id of items.keys()) paint(id);
+      summary();
+    }, fail);
+  }
+  start();
+})();
+</script>

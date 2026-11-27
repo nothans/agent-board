@@ -1,0 +1,7 @@
+{
+  "name": "agent-board-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node board.test.mjs" },
+  "devDependencies": { "playwright": "1.57.0" }
+}
